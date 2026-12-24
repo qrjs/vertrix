@@ -4,11 +4,12 @@
 #include <riscv_vector.h>
 
 /*
- * The checked-in kernel code uses GCC-style RVV intrinsic names. Clang/LLVM
- * ships the standardized intrinsics without the __riscv_ prefix, so provide a
- * small compatibility shim to keep one source base working with both compilers.
+ * The checked-in kernel code uses standardized __riscv_* RVV intrinsic names.
+ * Older Clang/LLVM versions (pre-v0.11, __riscv_v_intrinsic < 11000) ship
+ * intrinsics without the __riscv_ prefix, so only enable this compatibility
+ * shim when targeting those older Clang toolchains.
  */
-#ifdef __clang__
+#if defined(__clang__) && (!defined(__riscv_v_intrinsic) || __riscv_v_intrinsic < 11000)
 #define __riscv_vadd_vv_i32m4 vadd_vv_i32m4
 #define __riscv_vfmacc_vv_f32m1 vfmacc_vv_f32m1
 #define __riscv_vfmax_vv_f32m1 vfmax_vv_f32m1
